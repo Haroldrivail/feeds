@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
-import FeedCard from "../components/FeedCard";
-import SkeletonLoader from "../components/SkeletonLoader";
-import SearchForm from "../components/SearchForm";
-import LoadingIndicator from "../components/LoadingIndicator";
-import useInfiniteScroll from "../hooks/useInfiniteScroll";
-import { getNewsByCategory, searchNews } from "../utils/api";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, ChevronRight, RotateCcw, SearchX } from 'lucide-react';
+import FeedCard from '../components/FeedCard';
+import SkeletonLoader from '../components/SkeletonLoader';
+import SearchForm from '../components/SearchForm';
+import LoadingIndicator from '../components/LoadingIndicator';
+import useInfiniteScroll from '../hooks/useInfiniteScroll';
+import { CATEGORY_NAME_MAP } from '../data/categories';
+import { getNewsByCategory, searchNews } from '../utils/api';
 
 export default function TopicArticles() {
   const { topicId } = useParams();
@@ -13,297 +15,273 @@ export default function TopicArticles() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState(null);
-  const [search, setSearch] = useState("");
-  const [heading, setHeading] = useState("");
+  const [search, setSearch] = useState('');
+  const [activeQuery, setActiveQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [hasMore, setHasMore] = useState(true);
-  const pageSize = 20;
-  const searchQuery = useRef("");
+  const pageSize = 18;
+  const searchQueryRef = useRef('');
 
-  const categoryNames = {
-    business: "Business",
-    entertainment: "Entertainment",
-    general: "General News",
-    health: "Health",
-    science: "Science",
-    sports: "Sports",
-    technology: "Technology",
-  };
+  const sectionLabel = CATEGORY_NAME_MAP[topicId] || topicId;
 
-  const fetchCategoryArticles = async (page = 1, append = false) => {
-    try {
-      if (!append) {
-        setIsLoading(true);
-      } else {
-        setIsLoadingMore(true);
+  const fetchCategoryArticles = useCallback(
+    async (page = 1, append = false) => {
+      try {
+        if (!append) {
+          setIsLoading(true);
+        } else {
+          setIsLoadingMore(true);
+        }
+        setError(null);
+
+        const data = await getNewsByCategory(topicId, { pageSize, page });
+        const newArticles = data.articles || [];
+        const total = data.totalResults || 0;
+
+        setTotalResults(total);
+        setCurrentPage(page);
+
+        if (append) {
+          setArticles((prev) => {
+            const next = [...prev, ...newArticles];
+            setHasMore(newArticles.length === pageSize && next.length < total);
+            return next;
+          });
+        } else {
+          setArticles(newArticles);
+          setHasMore(newArticles.length === pageSize && newArticles.length < total);
+        }
+        setActiveQuery('');
+      } catch (err) {
+        setError(`Failed to load ${sectionLabel} dispatches: ${err.message}`);
+        setHasMore(false);
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
       }
-      setError(null);
-
-      const data = await getNewsByCategory(topicId, { pageSize, page });
-      const newArticles = data.articles || [];
-
-      let updatedArticles;
-      if (append) {
-        updatedArticles = [...articles, ...newArticles];
-        setArticles(updatedArticles);
-      } else {
-        updatedArticles = newArticles;
-        setArticles(newArticles);
-      }
-
-      setTotalResults(data.totalResults || 0);
-      setCurrentPage(page);
-      setHasMore(
-        newArticles.length === pageSize &&
-          updatedArticles.length < (data.totalResults || 0)
-      );
-      setHeading(`${categoryNames[topicId] || topicId} News`);
-    } catch (error) {
-      setError(
-        `Failed to load ${categoryNames[topicId] || topicId} news: ${
-          error.message
-        }`
-      );
-      setHasMore(false);
-    } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
-    }
-  };
+    },
+    [sectionLabel, topicId],
+  );
 
   useEffect(() => {
     if (topicId) {
-      searchQuery.current = "";
+      searchQueryRef.current = '';
       setCurrentPage(1);
       setHasMore(true);
+      setSearch('');
+      setActiveQuery('');
       fetchCategoryArticles(1, false);
-      setSearch("");
     }
-  }, [topicId]);
+  }, [topicId, fetchCategoryArticles]);
 
-  const handleSearch = async (query, page = 1, append = false) => {
-    if (!query.trim()) {
-      searchQuery.current = "";
-      setCurrentPage(1);
-      setHasMore(true);
-      fetchCategoryArticles(1, false);
-      return;
-    }
-
-    try {
-      setError(null);
-      if (!append) {
-        setIsLoading(true);
+  const handleSearch = useCallback(
+    async (query, page = 1, append = false) => {
+      const trimmed = query.trim();
+      if (!trimmed) {
+        searchQueryRef.current = '';
         setCurrentPage(1);
         setHasMore(true);
-      } else {
-        setIsLoadingMore(true);
+        fetchCategoryArticles(1, false);
+        return;
       }
 
-      searchQuery.current = query;
-      const data = await searchNews(query, { pageSize, page });
-      const newArticles = data.articles || [];
-
-      if (!newArticles || newArticles.length === 0) {
-        setHeading(
-          `No results found for "${query}" in ${
-            categoryNames[topicId] || topicId
-          }`
-        );
-        setArticles([]);
-        setTotalResults(0);
-        setHasMore(false);
-      } else {
-        setHeading(`Search results for "${query}"`);
-        let updatedArticles;
-        if (append) {
-          updatedArticles = [...articles, ...newArticles];
-          setArticles(updatedArticles);
+      try {
+        setError(null);
+        if (!append) {
+          setIsLoading(true);
+          setCurrentPage(1);
+          setHasMore(true);
         } else {
-          updatedArticles = newArticles;
-          setArticles(newArticles);
+          setIsLoadingMore(true);
         }
-        setTotalResults(data.totalResults || 0);
+
+        searchQueryRef.current = trimmed;
+        setActiveQuery(trimmed);
+        const data = await searchNews(trimmed, {
+          category: topicId,
+          pageSize,
+          page,
+        });
+        const newArticles = data.articles || [];
+        const total = data.totalResults || 0;
+
+        setTotalResults(total);
         setCurrentPage(page);
-        setHasMore(
-          newArticles.length === pageSize &&
-            updatedArticles.length < (data.totalResults || 0)
-        );
+
+        if (append) {
+          setArticles((prev) => {
+            const next = [...prev, ...newArticles];
+            setHasMore(newArticles.length === pageSize && next.length < total);
+            return next;
+          });
+        } else {
+          setArticles(newArticles);
+          setHasMore(newArticles.length === pageSize && newArticles.length < total);
+        }
+      } catch (err) {
+        setError(`Search failed: ${err.message}`);
+        setHasMore(false);
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
       }
-    } catch (error) {
-      setError(`Failed to search: ${error.message}`);
-      setHasMore(false);
-    } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
-    }
-  };
+    },
+    [fetchCategoryArticles, topicId],
+  );
 
-  const loadMore = () => {
+  const loadMore = useCallback(() => {
     if (isLoading || isLoadingMore || !hasMore) return;
-
     const nextPage = currentPage + 1;
-    if (searchQuery.current) {
-      handleSearch(searchQuery.current, nextPage, true);
+    if (searchQueryRef.current) {
+      handleSearch(searchQueryRef.current, nextPage, true);
     } else {
       fetchCategoryArticles(nextPage, true);
     }
-  };
+  }, [currentPage, fetchCategoryArticles, handleSearch, hasMore, isLoading, isLoadingMore]);
 
   useInfiniteScroll(loadMore, hasMore, isLoading || isLoadingMore);
 
+  const showLead = !activeQuery && articles.length > 0;
+  const leadArticle = showLead ? articles[0] : null;
+  const gridArticles = showLead ? articles.slice(1) : articles;
+
   return (
-    <>
-      {/* Header Section */}
-      <section className="bg-base-200 py-8 md:py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          {/* Breadcrumb */}
-          <div className="breadcrumbs text-sm mb-4 md:mb-6">
-            <ul>
-              <li>
-                <Link to="/">Home</Link>
-              </li>
-              <li>
-                <Link to="/topics">Categories</Link>
-              </li>
-              <li>{categoryNames[topicId] || topicId}</li>
-            </ul>
-          </div>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-10">
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-ink-muted">
+        <Link to="/" className="hover:text-ink hover:underline underline-offset-4">
+          Home
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <Link to="/topics" className="hover:text-ink hover:underline underline-offset-4">
+          Topics
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="font-medium text-ink" aria-current="page">
+          {sectionLabel}
+        </span>
+      </nav>
 
-          <div className="text-center">
-            <h1 className="text-2xl md:text-4xl font-bold mb-4">{heading}</h1>
+      <section className="flex flex-col justify-between gap-5 border-b border-rule pb-6 lg:flex-row lg:items-end">
+        <div>
+          <h1 className="font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
+            {activeQuery ? `${sectionLabel}: “${activeQuery}”` : `${sectionLabel} Desk`}
+          </h1>
+          <p className="mt-1.5 font-mono text-xs text-ink-secondary tabular-nums">
+            {totalResults > 0
+              ? `${totalResults.toLocaleString()} ${totalResults === 1 ? 'dispatch' : 'dispatches'} available`
+              : `Coverage from the ${sectionLabel.toLowerCase()} desk`}
+          </p>
+        </div>
 
-            {totalResults > 0 && (
-              <p className="text-base-content/60 mb-4 md:mb-6">
-                {totalResults.toLocaleString()} articles available
-              </p>
-            )}
-
-            <div className="max-w-md mx-auto">
-              <SearchForm
-                search={search}
-                setSearch={setSearch}
-                handleSearch={(query) => handleSearch(query, 1, false)}
-              />
-            </div>
-          </div>
+        <div className="w-full lg:w-[26rem]">
+          <SearchForm
+            search={search}
+            setSearch={setSearch}
+            handleSearch={(q) => handleSearch(q, 1, false)}
+            placeholder={`Search in ${sectionLabel.toLowerCase()}...`}
+          />
         </div>
       </section>
 
-      {/* Articles Section */}
-      <section className="py-8 md:py-16 px-4">
-        <div className="max-w-7xl mx-auto">
-          {error && (
-            <div className="alert alert-error mb-6 md:mb-8">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="stroke-current shrink-0 h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span>{error}</span>
-            </div>
-          )}
+      <section className="mt-8">
+        {error && (
+          <div
+            role="alert"
+            className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-ink"
+          >
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              {error}
+            </span>
+            <button
+              type="button"
+              onClick={() => fetchCategoryArticles(1, false)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-rule-control bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Retry
+            </button>
+          </div>
+        )}
 
-          {isLoading ? (
-            <SkeletonLoader type="grid" count={12} />
-          ) : (
-            <>
-              {articles.length === 0 && !isLoading && (
-                <div className="text-center py-12">
-                  <div className="text-base-content/30 mb-4">
-                    <svg
-                      className="w-16 h-16 mx-auto"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+        {isLoading ? (
+          <SkeletonLoader type="editorial" count={7} />
+        ) : (
+          <>
+            {articles.length === 0 && (
+              <div className="rounded-md border border-rule bg-surface px-6 py-14 text-center">
+                <SearchX className="mx-auto h-10 w-10 text-ink-muted" aria-hidden="true" />
+                <h2 className="mt-4 font-serif text-2xl font-bold text-ink">
+                  {activeQuery
+                    ? `No results for “${activeQuery}”`
+                    : `No dispatches in ${sectionLabel}`}
+                </h2>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  {activeQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch('');
+                        searchQueryRef.current = '';
+                        fetchCategoryArticles(1, false);
+                      }}
+                      className="inline-flex min-h-10 items-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      ></path>
-                    </svg>
-                  </div>
-                  <p className="text-base-content/50 text-lg mb-4">
-                    {search
-                      ? "No articles found matching your search"
-                      : `No articles available in ${
-                          categoryNames[topicId] || topicId
-                        }`}
-                  </p>
-                  <div className="flex flex-col sm:flex-row justify-center gap-4">
-                    {search && (
-                      <button
-                        onClick={() => fetchCategoryArticles(1, false)}
-                        className="btn btn-primary"
-                      >
-                        Show All {categoryNames[topicId] || topicId} News
-                      </button>
-                    )}
-                    <Link to="/topics" className="btn btn-ghost">
-                      Browse Other Categories
-                    </Link>
-                  </div>
+                      Show all {sectionLabel} news
+                    </button>
+                  )}
+                  <Link
+                    to="/topics"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-md border border-rule-control bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-subtle"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    Browse other sections
+                  </Link>
                 </div>
-              )}
+              </div>
+            )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                {articles.map((article, index) => (
+            {leadArticle && (
+              <div className="mb-8">
+                <FeedCard article={leadArticle} highlightText={activeQuery} variant="lead" />
+              </div>
+            )}
+
+            {gridArticles.length > 0 && (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {gridArticles.map((article, index) => (
                   <FeedCard
                     key={`${article.url}-${index}`}
                     article={article}
-                    highlightText={search}
+                    highlightText={activeQuery}
+                    variant="standard"
                   />
                 ))}
               </div>
+            )}
 
-              {/* Loading more indicator */}
-              {isLoadingMore && (
-                <LoadingIndicator size="md" text="Loading more articles..." />
-              )}
+            {isLoadingMore && <LoadingIndicator size="md" text="Loading more dispatches..." />}
 
-              {/* Results info and navigation */}
-              {articles.length > 0 && !isLoadingMore && (
-                <div className="text-center mt-6 md:mt-8">
-                  <p className="text-base-content/50 mb-4 text-sm md:text-base">
-                    {hasMore
-                      ? `Showing ${
-                          articles.length
-                        } of ${totalResults.toLocaleString()} articles - Scroll for more`
-                      : `Showing all ${articles.length} articles`}
-                  </p>
-                  <Link to="/topics" className="btn btn-neutral">
-                    <svg
-                      className="w-5 h-5 mr-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M7 16l-4-4m0 0l4-4m-4 4h18"
-                      ></path>
-                    </svg>
-                    Browse Other Categories
-                  </Link>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            {articles.length > 0 && !isLoadingMore && (
+              <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-rule pt-6 sm:flex-row">
+                <p className="font-mono text-xs text-ink-muted tabular-nums">
+                  {hasMore
+                    ? `Showing ${articles.length} of ${totalResults.toLocaleString()} dispatches`
+                    : `Showing all ${articles.length} ${articles.length === 1 ? 'dispatch' : 'dispatches'}`}
+                </p>
+                <Link
+                  to="/topics"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-md border border-rule-control bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-subtle"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  Browse other sections
+                </Link>
+              </div>
+            )}
+          </>
+        )}
       </section>
-    </>
+    </div>
   );
 }

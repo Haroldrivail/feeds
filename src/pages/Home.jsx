@@ -1,25 +1,27 @@
-import React, { useState, useEffect, useRef } from "react";
-import FeedCard from "../components/FeedCard";
-import SkeletonLoader from "../components/SkeletonLoader";
-import LoadingIndicator from "../components/LoadingIndicator";
-import SearchForm from "../components/SearchForm";
-import useInfiniteScroll from "../hooks/useInfiniteScroll";
-import { searchNews, getTopHeadlines } from "../utils/api";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AlertCircle, RotateCcw, SearchX } from 'lucide-react';
+import FeedCard from '../components/FeedCard';
+import SkeletonLoader from '../components/SkeletonLoader';
+import LoadingIndicator from '../components/LoadingIndicator';
+import SearchForm from '../components/SearchForm';
+import useInfiniteScroll from '../hooks/useInfiniteScroll';
+import { getTopHeadlines, searchNews } from '../utils/api';
 
 export default function Home() {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
+  const [activeQuery, setActiveQuery] = useState('');
   const [articles, setArticles] = useState([]);
   const [error, setError] = useState(null);
-  const [heading, setHeading] = useState("Latest News");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isDemo, setIsDemo] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const pageSize = 12;
-  const searchQuery = useRef("");
+  const searchQueryRef = useRef('');
 
-  const fetchTopHeadlines = async (page = 1, append = false) => {
+  const fetchTopHeadlines = useCallback(async (page = 1, append = false) => {
     try {
       setError(null);
       if (!append) {
@@ -30,212 +32,217 @@ export default function Home() {
 
       const data = await getTopHeadlines({ pageSize, page });
       const newArticles = data.articles || [];
+      const total = data.totalResults || 0;
 
-      let updatedArticles;
-      if (append) {
-        updatedArticles = [...articles, ...newArticles];
-        setArticles(updatedArticles);
-      } else {
-        updatedArticles = newArticles;
-        setArticles(newArticles);
-      }
-
-      setTotalResults(data.totalResults || 0);
+      setIsDemo(Boolean(data.isDemo));
+      setTotalResults(total);
       setCurrentPage(page);
-      setHasMore(
-        newArticles.length === pageSize &&
-          updatedArticles.length < (data.totalResults || 0)
-      );
-      setHeading("Latest News");
+
+      if (append) {
+        setArticles((prev) => {
+          const next = [...prev, ...newArticles];
+          setHasMore(newArticles.length === pageSize && next.length < total);
+          return next;
+        });
+      } else {
+        setArticles(newArticles);
+        setHasMore(newArticles.length === pageSize && newArticles.length < total);
+      }
+      setActiveQuery('');
     } catch {
-      setError(`Error fetching news`);
+      setError('Unable to load latest dispatches right now.');
       setHasMore(false);
     } finally {
       setIsLoading(false);
       setIsLoadingMore(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchTopHeadlines(1, false);
-  }, []);
+  }, [fetchTopHeadlines]);
 
-  const handleSearch = async (query, page = 1, append = false) => {
-    if (!query.trim()) {
-      searchQuery.current = "";
-      setCurrentPage(1);
-      setHasMore(true);
-      fetchTopHeadlines(1, false);
-      return;
-    }
-
-    try {
-      setError(null);
-      if (!append) {
-        setIsLoading(true);
+  const handleSearch = useCallback(
+    async (query, page = 1, append = false) => {
+      const trimmed = query.trim();
+      if (!trimmed) {
+        searchQueryRef.current = '';
         setCurrentPage(1);
         setHasMore(true);
-      } else {
-        setIsLoadingMore(true);
+        fetchTopHeadlines(1, false);
+        return;
       }
 
-      searchQuery.current = query;
-      const data = await searchNews(query, { pageSize, page });
-      const newArticles = data.articles || [];
-
-      if (!newArticles || newArticles.length === 0) {
-        setHeading(`No results found for "${query}"`);
-        setArticles([]);
-        setTotalResults(0);
-        setHasMore(false);
-      } else {
-        setHeading(`Results for "${query}"`);
-        let updatedArticles;
-        if (append) {
-          updatedArticles = [...articles, ...newArticles];
-          setArticles(updatedArticles);
+      try {
+        setError(null);
+        if (!append) {
+          setIsLoading(true);
+          setCurrentPage(1);
+          setHasMore(true);
         } else {
-          updatedArticles = newArticles;
-          setArticles(newArticles);
+          setIsLoadingMore(true);
         }
-        setTotalResults(data.totalResults || 0);
+
+        searchQueryRef.current = trimmed;
+        setActiveQuery(trimmed);
+        const data = await searchNews(trimmed, { pageSize, page });
+        const newArticles = data.articles || [];
+        const total = data.totalResults || 0;
+
+        setIsDemo(Boolean(data.isDemo));
+        setTotalResults(total);
         setCurrentPage(page);
-        setHasMore(
-          newArticles.length === pageSize &&
-            updatedArticles.length < (data.totalResults || 0)
-        );
+
+        if (append) {
+          setArticles((prev) => {
+            const next = [...prev, ...newArticles];
+            setHasMore(newArticles.length === pageSize && next.length < total);
+            return next;
+          });
+        } else {
+          setArticles(newArticles);
+          setHasMore(newArticles.length === pageSize && newArticles.length < total);
+        }
+      } catch (err) {
+        setError(`Search failed: ${err.message}`);
+        setHasMore(false);
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
       }
-    } catch (error) {
-      setError(`Failed to search news: ${error.message}`);
-      setHasMore(false);
-    } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
-    }
-  };
+    },
+    [fetchTopHeadlines],
+  );
 
-  const loadMore = () => {
+  const loadMore = useCallback(() => {
     if (isLoading || isLoadingMore || !hasMore) return;
-
     const nextPage = currentPage + 1;
-    if (searchQuery.current) {
-      handleSearch(searchQuery.current, nextPage, true);
+    if (searchQueryRef.current) {
+      handleSearch(searchQueryRef.current, nextPage, true);
     } else {
       fetchTopHeadlines(nextPage, true);
     }
-  };
+  }, [currentPage, fetchTopHeadlines, handleSearch, hasMore, isLoading, isLoadingMore]);
 
   useInfiniteScroll(loadMore, hasMore, isLoading || isLoadingMore);
 
+  const showLeadLayout = !activeQuery && articles.length > 0;
+  const leadArticle = showLeadLayout ? articles[0] : null;
+  const gridArticles = showLeadLayout ? articles.slice(1) : articles;
+
   return (
-    <>
-      {/* Hero Section */}
-      <section className="bg-base-200 py-8 md:py-16 px-4">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-3xl md:text-5xl font-bold">
-            Stay Informed with Latest News
-          </h1>
-          <p className="py-4 md:py-6 text-base-content/70">
-            Discover breaking news, trending stories, and in-depth articles from
-            trusted sources around the world.
-          </p>
-          <div className="max-w-md mx-auto">
-            <SearchForm
-              search={search}
-              setSearch={setSearch}
-              handleSearch={(query) => handleSearch(query, 1, false)}
-              autoFocus={true}
-            />
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-10">
+      {/* Compact editorial masthead & integrated search */}
+      <section className="flex flex-col justify-between gap-5 border-b border-rule pb-6 lg:flex-row lg:items-end">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
+              {activeQuery ? `Results for “${activeQuery}”` : 'Top Stories'}
+            </h1>
+            {isDemo && (
+              <span className="rounded border border-rule bg-subtle px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                Archive edition
+              </span>
+            )}
           </div>
+          <p className="mt-1.5 text-sm text-ink-secondary">
+            {activeQuery
+              ? `${totalResults.toLocaleString()} matching ${totalResults === 1 ? 'dispatch' : 'dispatches'}`
+              : 'Chronological dispatches from global technology, markets, science, and civic desks.'}
+          </p>
+        </div>
+
+        <div className="w-full lg:w-[26rem]">
+          <SearchForm
+            search={search}
+            setSearch={setSearch}
+            handleSearch={(q) => handleSearch(q, 1, false)}
+          />
         </div>
       </section>
 
-      {/* News Results Section */}
-      <section className="py-8 md:py-16 px-4">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-xl md:text-2xl font-bold mb-6 md:mb-8">
-            {heading}
-          </h2>
+      {/* Main Feed */}
+      <section className="mt-8">
+        {error && (
+          <div
+            role="alert"
+            className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-ink"
+          >
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              {error}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                activeQuery ? handleSearch(activeQuery, 1, false) : fetchTopHeadlines(1, false)
+              }
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-rule-control bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Retry
+            </button>
+          </div>
+        )}
 
-          {error && (
-            <div className="alert alert-error mb-6 md:mb-8">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="stroke-current shrink-0 h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span>{error}</span>
-            </div>
-          )}
+        {isLoading ? (
+          <SkeletonLoader type="editorial" count={7} />
+        ) : (
+          <>
+            {articles.length === 0 && (
+              <div className="rounded-md border border-rule bg-surface px-6 py-14 text-center">
+                <SearchX className="mx-auto h-10 w-10 text-ink-muted" aria-hidden="true" />
+                <h2 className="mt-4 font-serif text-2xl font-bold text-ink">
+                  No matching dispatches
+                </h2>
+                <p className="mx-auto mt-2 max-w-md text-sm text-ink-secondary">
+                  Try broader keywords or return to the full front-page edition.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    searchQueryRef.current = '';
+                    fetchTopHeadlines(1, false);
+                  }}
+                  className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
+                >
+                  Show Top Stories
+                </button>
+              </div>
+            )}
 
-          {isLoading ? (
-            <SkeletonLoader type="grid" count={12} />
-          ) : (
-            <>
-              {articles.length === 0 && !isLoading && search && (
-                <div className="text-center py-12">
-                  <div className="text-base-content/30 mb-4">
-                    <svg
-                      className="w-16 h-16 mx-auto"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      ></path>
-                    </svg>
-                  </div>
-                  <p className="text-base-content/50 text-lg mb-4">
-                    No articles found matching your search
-                  </p>
-                  <button
-                    onClick={() => fetchTopHeadlines(1, false)}
-                    className="btn btn-primary"
-                  >
-                    Show Latest News
-                  </button>
-                </div>
-              )}
+            {leadArticle && (
+              <div className="mb-8">
+                <FeedCard article={leadArticle} highlightText={activeQuery} variant="lead" />
+              </div>
+            )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                {articles.map((article, index) => (
+            {gridArticles.length > 0 && (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {gridArticles.map((article, index) => (
                   <FeedCard
                     key={`${article.url}-${index}`}
                     article={article}
-                    highlightText={search}
+                    highlightText={activeQuery}
+                    variant="standard"
                   />
                 ))}
               </div>
+            )}
 
-              {isLoadingMore && (
-                <LoadingIndicator size="md" text="Loading more articles..." />
-              )}
+            {isLoadingMore && <LoadingIndicator size="md" text="Loading more dispatches..." />}
 
-              {articles.length > 0 && !isLoadingMore && (
-                <p className="text-center text-base-content/50 mt-6 md:mt-8 text-sm md:text-base">
-                  {hasMore
-                    ? `Showing ${
-                        articles.length
-                      } of ${totalResults.toLocaleString()} articles - Scroll for more`
-                    : `Showing all ${articles.length} articles`}
-                </p>
-              )}
-            </>
-          )}
-        </div>
+            {articles.length > 0 && !isLoadingMore && (
+              <p className="mt-10 border-t border-rule pt-6 text-center font-mono text-xs text-ink-muted tabular-nums">
+                {hasMore
+                  ? `Showing ${articles.length} of ${totalResults.toLocaleString()} dispatches — scroll to load more`
+                  : `End of edition · ${articles.length} ${articles.length === 1 ? 'dispatch' : 'dispatches'}`}
+              </p>
+            )}
+          </>
+        )}
       </section>
-    </>
+    </div>
   );
 }

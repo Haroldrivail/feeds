@@ -1,51 +1,41 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 
 export default function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const toggleVisibility = () => {
-      if (window.scrollY > 300) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsVisible(window.scrollY > 300);
     };
 
-    window.addEventListener("scroll", toggleVisibility);
-    return () => window.removeEventListener("scroll", toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
+    return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
   const scrollToTop = () => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: reduced ? 'auto' : 'smooth',
     });
   };
 
   return (
     <button
+      type="button"
       onClick={scrollToTop}
-      className={`btn btn-circle btn-primary fixed bottom-8 right-8 z-50 shadow-lg transition-all duration-300 ${
-        isVisible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-10 pointer-events-none"
-      }`}
       aria-label="Back to top"
+      title="Back to top"
+      className={`fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-rule-control bg-surface text-ink shadow-lg transition-[opacity,transform,border-color] duration-200 ease-[var(--ease-out)] hover:border-ink hover:bg-subtle active:scale-95 ${
+        isVisible
+          ? 'translate-y-0 opacity-100'
+          : 'pointer-events-none translate-y-4 opacity-0'
+      }`}
     >
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M5 10l7-7m0 0l7 7m-7-7v18"
-        ></path>
-      </svg>
+      <ArrowUp className="h-5 w-5" aria-hidden="true" />
     </button>
   );
 }

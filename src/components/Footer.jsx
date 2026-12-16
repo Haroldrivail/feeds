@@ -1,82 +1,102 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import { Globe, Mail, Newspaper, Rss } from 'lucide-react';
+import { NEWS_CATEGORIES } from '../data/categories';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="footer footer-center p-10 bg-base-200 text-base-content flex flex-col justify-center">
-      <div>
-        <nav className="grid grid-flow-col gap-4">
-          <Link to="/" className="link link-hover">
-            Home
-          </Link>
-          <Link to="/topics" className="link link-hover">
-            Topics
-          </Link>
-          <Link to="/about" className="link link-hover">
-            About
-          </Link>
-          <Link to="/contact" className="link link-hover">
-            Contact
-          </Link>
-        </nav>
-        <nav>
-          <div className="grid grid-flow-col gap-4">
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost btn-circle"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="fill-current"
-              >
-                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path>
-              </svg>
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost btn-circle"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="fill-current"
-              >
-                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"></path>
-              </svg>
-            </a>
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost btn-circle"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="fill-current"
-              >
-                <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path>
-              </svg>
-            </a>
+    <footer className="border-t border-rule bg-surface text-ink-secondary">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Link to="/" className="inline-flex items-center gap-2.5 text-ink">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-ink text-paper">
+                <Newspaper className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="font-serif text-xl font-bold">NewsFeeds</span>
+            </Link>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-secondary">
+              Independent multi-desk news reader built for calm, chronological reading across business, science, technology, and global affairs.
+            </p>
           </div>
-        </nav>
+
+          <div className="md:col-span-3">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+              Publication
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <Link to="/" className="hover:text-ink hover:underline underline-offset-4">
+                  Top Stories
+                </Link>
+              </li>
+              <li>
+                <Link to="/topics" className="hover:text-ink hover:underline underline-offset-4">
+                  All Sections
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="hover:text-ink hover:underline underline-offset-4">
+                  About &amp; Colophon
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-ink hover:underline underline-offset-4">
+                  Contact Editorial Desk
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-4">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+              Desks
+            </h2>
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {NEWS_CATEGORIES.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    to={`/topics/${cat.id}`}
+                    className="hover:text-ink hover:underline underline-offset-4"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-rule pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
+          <p className="font-mono tabular-nums">
+            © {currentYear} NewsFeeds. Independent editorial dispatch.
+          </p>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/topics"
+              aria-label="Browse global sections"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-rule bg-paper text-ink-secondary transition hover:border-rule-control hover:text-ink"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/"
+              aria-label="Top stories feed"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-rule bg-paper text-ink-secondary transition hover:border-rule-control hover:text-ink"
+            >
+              <Rss className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/contact"
+              aria-label="Contact editorial desk"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-rule bg-paper text-ink-secondary transition hover:border-rule-control hover:text-ink"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
       </div>
-      <aside>
-        <p>Copyright © {currentYear} - All rights reserved by NewsFeeds</p>
-      </aside>
     </footer>
   );
 }
