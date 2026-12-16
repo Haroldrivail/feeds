@@ -1,20 +1,23 @@
-import React from "react";
+import { Loader2 } from 'lucide-react';
 
-export default function LoadingIndicator({ size = "lg", text = "Loading..." }) {
+export default function LoadingIndicator({ size = 'md', text = 'Loading dispatches...' }) {
   const sizeClasses = {
-    sm: "loading-sm",
-    md: "loading-md",
-    lg: "loading-lg",
+    sm: 'h-4 w-4',
+    md: 'h-6 w-6',
+    lg: 'h-8 w-8',
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-12">
-      <span
-        className={`loading loading-spinner ${
-          sizeClasses[size] || sizeClasses.lg
-        }`}
-      ></span>
-      {text && <p className="mt-4 text-base-content/70">{text}</p>}
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-col items-center justify-center py-10 text-ink-secondary"
+    >
+      <Loader2
+        className={`${sizeClasses[size] || sizeClasses.md} text-accent motion-safe:animate-spin`}
+        aria-hidden="true"
+      />
+      {text && <p className="mt-3 text-sm text-ink-secondary">{text}</p>}
     </div>
   );
 }

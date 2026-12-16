@@ -1,63 +1,69 @@
-import React from "react";
-
-export default function SkeletonLoader({ type = "card", count = 1 }) {
-  const renderCardSkeleton = () => (
-    <div className="card bg-base-200 shadow-xl animate-pulse">
-      <figure className="h-48 bg-base-300"></figure>
-      <div className="card-body">
-        <div className="skeleton h-4 w-full"></div>
-        <div className="skeleton h-4 w-3/4"></div>
-        <div className="skeleton h-3 w-full mt-2"></div>
-        <div className="skeleton h-3 w-5/6"></div>
-        <div className="flex justify-between mt-4">
-          <div className="skeleton h-3 w-20"></div>
-          <div className="skeleton h-3 w-24"></div>
-        </div>
-        <div className="card-actions justify-end mt-2">
-          <div className="skeleton h-8 w-24"></div>
+function CardSkeleton() {
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-md border border-rule bg-surface">
+      <div className="aspect-[16/10] w-full bg-subtle motion-safe:animate-pulse" />
+      <div className="flex flex-1 flex-col p-5">
+        <div className="h-3 w-24 rounded bg-subtle" />
+        <div className="mt-3 h-5 w-full rounded bg-subtle" />
+        <div className="mt-2 h-5 w-4/5 rounded bg-subtle" />
+        <div className="mt-4 h-3.5 w-full rounded bg-subtle" />
+        <div className="mt-1.5 h-3.5 w-2/3 rounded bg-subtle" />
+        <div className="mt-auto flex items-center justify-between border-t border-rule pt-4 mt-5">
+          <div className="h-3 w-20 rounded bg-subtle" />
+          <div className="h-3 w-16 rounded bg-subtle" />
         </div>
       </div>
     </div>
   );
+}
 
-  const renderListSkeleton = () => (
-    <div className="flex gap-4 p-4 bg-base-200 rounded-lg animate-pulse">
-      <div className="skeleton w-24 h-24 rounded-lg"></div>
-      <div className="flex-1">
-        <div className="skeleton h-4 w-full"></div>
-        <div className="skeleton h-4 w-3/4 mt-2"></div>
-        <div className="skeleton h-3 w-1/2 mt-4"></div>
-      </div>
-    </div>
-  );
-
-  const renderGridSkeleton = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      {Array.from({ length: count }).map((_, index) => (
-        <div key={index}>{renderCardSkeleton()}</div>
-      ))}
-    </div>
-  );
-
-  if (type === "grid") {
-    return renderGridSkeleton();
-  }
-
-  if (type === "list") {
+export default function SkeletonLoader({ type = 'editorial', count = 9 }) {
+  if (type === 'topics') {
     return (
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
         {Array.from({ length: count }).map((_, index) => (
-          <div key={index}>{renderListSkeleton()}</div>
+          <div
+            key={index}
+            className="rounded-md border border-rule bg-surface p-6 motion-safe:animate-pulse"
+          >
+            <div className="flex items-center justify-between">
+              <div className="h-10 w-10 rounded-md bg-subtle" />
+              <div className="h-4 w-20 rounded bg-subtle" />
+            </div>
+            <div className="mt-5 h-6 w-1/2 rounded bg-subtle" />
+            <div className="mt-3 h-4 w-full rounded bg-subtle" />
+            <div className="mt-1.5 h-4 w-5/6 rounded bg-subtle" />
+          </div>
         ))}
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {Array.from({ length: count }).map((_, index) => (
-        <div key={index}>{renderCardSkeleton()}</div>
-      ))}
+    <div className="space-y-8" aria-busy="true">
+      {/* Lead story skeleton matching Home/TopicArticles 12-col layout */}
+      <div className="grid grid-cols-1 overflow-hidden rounded-md border border-rule bg-surface lg:grid-cols-12">
+        <div className="aspect-[16/10] w-full bg-subtle motion-safe:animate-pulse lg:col-span-7" />
+        <div className="flex flex-col justify-between p-6 lg:col-span-5 lg:p-8">
+          <div>
+            <div className="h-3.5 w-28 rounded bg-subtle" />
+            <div className="mt-4 h-7 w-full rounded bg-subtle" />
+            <div className="mt-2 h-7 w-5/6 rounded bg-subtle" />
+            <div className="mt-5 h-4 w-full rounded bg-subtle" />
+            <div className="mt-2 h-4 w-4/5 rounded bg-subtle" />
+          </div>
+          <div className="mt-6 flex items-center justify-between border-t border-rule pt-4">
+            <div className="h-3.5 w-28 rounded bg-subtle" />
+            <div className="h-4 w-24 rounded bg-subtle" />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: Math.max(0, count - 1) }).map((_, index) => (
+          <CardSkeleton key={index} />
+        ))}
+      </div>
     </div>
   );
 }

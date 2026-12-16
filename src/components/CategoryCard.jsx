@@ -1,50 +1,63 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Briefcase,
+  Cpu,
+  Film,
+  FlaskConical,
+  Globe,
+  HeartPulse,
+  Trophy,
+} from 'lucide-react';
+
+const ICON_MAP = {
+  Briefcase,
+  Cpu,
+  FlaskConical,
+  HeartPulse,
+  Trophy,
+  Film,
+  Globe,
+};
 
 export default function CategoryCard({ category }) {
+  const IconComponent = ICON_MAP[category.iconName] || Globe;
+
   return (
     <Link
       to={`/topics/${category.id}`}
-      className="card bg-base-200 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
+      className="group flex h-full flex-col justify-between rounded-md border border-rule bg-surface p-6 transition-[transform,border-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-rule-control"
     >
-      <div
-        className={`${category.color} h-32 flex items-center justify-center relative overflow-hidden rounded-t-2xl`}
-      >
-        <div className="text-6xl opacity-20 absolute -top-4 -right-4 transform rotate-12">
-          {category.icon}
-        </div>
-        <div className="text-4xl z-10">{category.icon}</div>
-      </div>
-      <div className="card-body">
-        <div className="flex items-center justify-between">
-          <h2 className="card-title">{category.name}</h2>
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <span
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-md border ${
+              category.toneClass || 'border-rule bg-subtle text-ink'
+            }`}
+          >
+            <IconComponent className="h-5 w-5" aria-hidden="true" />
+          </span>
           {category.articleCount > 0 && (
-            <span className="badge badge-ghost">
-              {category.articleCount.toLocaleString()} articles
+            <span className="rounded border border-rule bg-paper px-2 py-0.5 font-mono text-xs text-ink-secondary tabular-nums">
+              {category.articleCount.toLocaleString()} dispatches
             </span>
           )}
         </div>
-        <p className="text-base-content/70 line-clamp-3">
+
+        <h2 className="mt-5 font-serif text-xl font-bold text-ink group-hover:text-accent">
+          {category.name}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary line-clamp-3">
           {category.description}
         </p>
-        <div className="card-actions justify-end mt-4">
-          <span className="btn btn-ghost btn-sm">
-            Explore {category.name.toLowerCase()}
-            <svg
-              className="w-4 h-4 ml-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M14 5l7 7m0 0l-7 7m7-7H3"
-              ></path>
-            </svg>
-          </span>
-        </div>
+      </div>
+
+      <div className="mt-6 flex items-center gap-1.5 border-t border-rule pt-4 text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+        <span>Explore {category.name.toLowerCase()}</span>
+        <ArrowRight
+          className="h-4 w-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
       </div>
     </Link>
   );
