@@ -1,108 +1,75 @@
 # NewsFeeds
 
-A modern news aggregator built with React and DaisyUI. Browse latest headlines, search articles, and explore news by categories.
+Editorial broadsheet news aggregator built with React 19, React Router 7, Tailwind CSS v4, Lucide icons, and NewsAPI.
 
 ## Features
 
-- Browse latest news headlines
-- Search articles by keywords
-- Filter news by categories (Business, Entertainment, Health, Science, Sports, Technology)
-- Infinite scroll pagination
-- Light/Dark theme toggle
-- Responsive design for mobile and desktop
+- **Editorial Broadsheet Layout**: Magazine/newspaper hierarchy powered by `Newsreader`, `IBM Plex Sans`, and `JetBrains Mono` typography.
+- **Accessible Light & Dark Themes**: High-contrast WCAG AA tokens with persistent theme switching (`ThemeProvider`).
+- **Topic & Keyword Discovery**: Browse headlines across seven desks (`Business`, `Technology`, `Science`, `Health`, `Sports`, `Entertainment`, `General`) and filter by keyword.
+- **Infinite Scroll**: Progressive feed loading via `useInfiniteScroll` with skeleton loaders and back-to-top navigation.
+- **Offline Fallback Edition**: Built-in curated catalog (`src/data/fallbackNews.js` with editorial covers in `public/covers/`) so the app renders immediately even without a NewsAPI key or live network access.
 
 ## Tech Stack
 
-- React 18
-- React Router
-- DaisyUI / Tailwind CSS
-- Vite
-- News API
+- React 19 & React DOM 19
+- React Router DOM 7
+- Tailwind CSS v4 (`@tailwindcss/vite`, no DaisyUI)
+- Lucide React icons
+- Vite 7 & ESLint 9
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js 18+
-- npm or yarn
-- News API key from [newsapi.org](https://newsapi.org)
+- npm
+- Optional: a free NewsAPI key from [newsapi.org](https://newsapi.org) (the app runs immediately with fallback articles if omitted)
 
 ### Installation
-
-1. Clone the repository
 
 ```bash
 git clone https://github.com/Haroldrivail/feeds.git
 cd feeds
-```
-
-2. Install dependencies
-
-```bash
 npm install
-```
-
-3. Create environment file
-
-```bash
-cp .env.example .env
-```
-
-4. Add your News API key to `.env`
-
-```
-VITE_NEWS_API_KEY=your_api_key_here
-```
-
-5. Start development server
-
-```bash
+cp .env.example .env   # optional — configures live NewsAPI requests in development
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`
+Open `http://localhost:5173` (or your configured Vite dev port).
 
-### Build for Production
+## Scripts
 
-```bash
-npm run build
-```
-
-### Preview Production Build
-
-```bash
-npm run preview
-```
-
-## Project Structure
-
-```
-src/
-├── components/       # Reusable UI components
-├── contexts/         # React context providers
-├── hooks/            # Custom React hooks
-├── layouts/          # Page layouts
-├── pages/            # Route pages
-└── utils/            # Utility functions and API calls
-```
-
-## Available Scripts
-
-| Command           | Description              |
-| ----------------- | ------------------------ |
-| `npm run dev`     | Start development server |
-| `npm run build`   | Build for production     |
-| `npm run preview` | Preview production build |
-| `npm run lint`    | Run ESLint               |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Build production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the codebase |
 
 ## Environment Variables
 
-| Variable            | Description            |
-| ------------------- | ---------------------- |
-| `VITE_NEWS_API_KEY` | Your News API key      |
-| `VITE_API_BASE_URL` | https://newsapi.org/v2 |
+| Variable | Description | Default / Notes |
+| --- | --- | --- |
+| `VITE_API_KEY` | Your NewsAPI key (development) | Omit or leave unset to browse the offline fallback edition |
+| `VITE_API_BASE_URL` | NewsAPI v2 base URL (development) | `https://newsapi.org/v2` |
 
-Make sure to configure the `VITE_NEWS_API_KEY` environment variable in your hosting platform.
+In production builds (`import.meta.env.PROD`), `src/utils/api.jsx` requests `/api/news` rather than embedding `VITE_API_KEY` in client requests.
+
+## Project Structure
+
+```text
+public/
+└── covers/           # Generated editorial cover photography for fallback editions
+src/
+├── components/       # UI components (Header, FeedCard, SearchForm, ThemeProvider, etc.)
+├── contexts/         # React context providers (ThemeContext)
+├── data/             # Category definitions and curated fallback articles
+├── hooks/            # Custom hooks (useInfiniteScroll)
+├── layouts/          # Page shell layout (Layout)
+├── pages/            # Route pages (Home, Topics, TopicArticles, About, Contact)
+└── utils/            # NewsAPI fetch helpers, cache, and fallback query logic
+```
 
 ## License
 
