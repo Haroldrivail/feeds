@@ -26,36 +26,34 @@ export default function CategoryCard({ category }) {
   return (
     <Link
       to={`/topics/${category.id}`}
-      className="group flex h-full flex-col justify-between rounded-md border border-rule bg-surface p-6 transition-[transform,border-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-rule-control"
+      className="group flex h-full flex-col justify-between py-6 text-ink transition-colors duration-150"
     >
       <div>
         <div className="flex items-center justify-between gap-3">
-          <span
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-md border ${
-              category.toneClass || 'border-rule bg-subtle text-ink'
-            }`}
-          >
-            <IconComponent className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <IconComponent
+            className="h-5 w-5 text-accent"
+            aria-hidden="true"
+          />
           {category.articleCount > 0 && (
-            <span className="rounded border border-rule bg-paper px-2 py-0.5 font-mono text-xs text-ink-secondary tabular-nums">
-              {category.articleCount.toLocaleString()} dispatches
+            <span className="font-serif text-xs italic text-ink-muted tabular-nums">
+              {category.articleCount.toLocaleString()}{' '}
+              {category.articleCount === 1 ? 'dispatch' : 'dispatches'}
             </span>
           )}
         </div>
 
-        <h2 className="mt-5 font-serif text-xl font-bold text-ink group-hover:text-accent">
+        <h2 className="mt-4 font-serif text-2xl font-bold leading-snug text-ink transition-colors group-hover:text-accent group-hover:underline decoration-1 underline-offset-4">
           {category.name}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-ink-secondary line-clamp-3">
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
           {category.description}
         </p>
       </div>
 
-      <div className="mt-6 flex items-center gap-1.5 border-t border-rule pt-4 text-sm font-semibold text-ink transition-colors group-hover:text-accent">
-        <span>Explore {category.name.toLowerCase()}</span>
+      <div className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors group-hover:text-accent">
+        <span>Open {category.name.toLowerCase()} desk</span>
         <ArrowRight
-          className="h-4 w-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5"
+          className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5"
           aria-hidden="true"
         />
       </div>

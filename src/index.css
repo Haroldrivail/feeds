@@ -2,8 +2,7 @@
 
 @theme {
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Libre Franklin", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --color-paper: var(--bg-paper);
   --color-surface: var(--bg-surface);
@@ -12,6 +11,7 @@
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
   --color-rule: var(--rule-subtle);
+  --color-rule-strong: var(--rule-strong);
   --color-rule-control: var(--rule-control);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
@@ -23,74 +23,77 @@
 :root {
   color-scheme: light dark;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --bg-paper: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eeece6;
-  --ink-primary: #141413;
-  --ink-secondary: #4a4945;
-  --ink-muted: #63615b;
-  --rule-subtle: #d9d6ce;
-  --rule-control: #8b877d;
-  --accent: #b91c1c;
-  --accent-hover: #991b1b;
-  --on-accent: #ffffff;
-  --highlight-bg: #fde68a;
-  --highlight-ink: #1c1917;
+  --bg-paper: #F8F6F0;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEEBE2;
+  --ink-primary: #131210;
+  --ink-secondary: #3F3D38;
+  --ink-muted: #5C5951;
+  --rule-subtle: #C9C4B8;
+  --rule-strong: #131210;
+  --rule-control: #6E6A60;
+  --accent: #A91B1B;
+  --accent-hover: #831414;
+  --on-accent: #FFFFFF;
+  --highlight-bg: #FDE68A;
+  --highlight-ink: #131210;
 }
 
 :root[data-theme="dark"],
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --bg-paper: #111214;
-  --bg-surface: #181a1e;
-  --bg-subtle: #21242a;
-  --ink-primary: #f2f1ed;
-  --ink-secondary: #c2c0b8;
-  --ink-muted: #9a9890;
-  --rule-subtle: #2b2e36;
-  --rule-control: #646a78;
-  --accent: #f87171;
-  --accent-hover: #fca5a5;
-  --on-accent: #190707;
-  --highlight-bg: #78350f;
-  --highlight-ink: #fef3c7;
+  --bg-paper: #121110;
+  --bg-surface: #1A1917;
+  --bg-subtle: #23211E;
+  --ink-primary: #EDEAE2;
+  --ink-secondary: #C5C0B6;
+  --ink-muted: #9E988E;
+  --rule-subtle: #33302B;
+  --rule-strong: #EDEAE2;
+  --rule-control: #787268;
+  --accent: #EF5350;
+  --accent-hover: #F87171;
+  --on-accent: #121110;
+  --highlight-bg: #6B3410;
+  --highlight-ink: #FEF3C7;
 }
 
 :root[data-theme="light"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
-  --bg-paper: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eeece6;
-  --ink-primary: #141413;
-  --ink-secondary: #4a4945;
-  --ink-muted: #63615b;
-  --rule-subtle: #d9d6ce;
-  --rule-control: #8b877d;
-  --accent: #b91c1c;
-  --accent-hover: #991b1b;
-  --on-accent: #ffffff;
-  --highlight-bg: #fde68a;
-  --highlight-ink: #1c1917;
+  --bg-paper: #F8F6F0;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEEBE2;
+  --ink-primary: #131210;
+  --ink-secondary: #3F3D38;
+  --ink-muted: #5C5951;
+  --rule-subtle: #C9C4B8;
+  --rule-strong: #131210;
+  --rule-control: #6E6A60;
+  --accent: #A91B1B;
+  --accent-hover: #831414;
+  --on-accent: #FFFFFF;
+  --highlight-bg: #FDE68A;
+  --highlight-ink: #131210;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --bg-paper: #111214;
-    --bg-surface: #181a1e;
-    --bg-subtle: #21242a;
-    --ink-primary: #f2f1ed;
-    --ink-secondary: #c2c0b8;
-    --ink-muted: #9a9890;
-    --rule-subtle: #2b2e36;
-    --rule-control: #646a78;
-    --accent: #f87171;
-    --accent-hover: #fca5a5;
-    --on-accent: #190707;
-    --highlight-bg: #78350f;
-    --highlight-ink: #fef3c7;
+    --bg-paper: #121110;
+    --bg-surface: #1A1917;
+    --bg-subtle: #23211E;
+    --ink-primary: #EDEAE2;
+    --ink-secondary: #C5C0B6;
+    --ink-muted: #9E988E;
+    --rule-subtle: #33302B;
+    --rule-strong: #EDEAE2;
+    --rule-control: #787268;
+    --accent: #EF5350;
+    --accent-hover: #F87171;
+    --on-accent: #121110;
+    --highlight-bg: #6B3410;
+    --highlight-ink: #FEF3C7;
   }
 }
 
@@ -100,6 +103,7 @@
     background-color: var(--bg-paper);
     color: var(--ink-primary);
     scrollbar-color: var(--rule-control) var(--bg-paper);
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -110,6 +114,26 @@
     letter-spacing: 0;
     overflow-wrap: break-word;
     caret-color: var(--accent);
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  dialog,
+  img {
+    border-radius: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: 0;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
@@ -123,8 +147,36 @@
   }
 }
 
+/* Broadsheet double horizontal print rule */
+.print-double-rule {
+  block-size: 0.375rem;
+  border-block-start: 2px solid var(--rule-strong);
+  border-block-end: 1px solid var(--rule-strong);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+
+.masthead-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 1.8rem + 2.5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.lead-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(1.625rem, 1.35rem + 1.15vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 .skip-link {
@@ -133,30 +185,26 @@
   inset-inline-start: 0.75rem;
   z-index: 100;
   padding: 0.5rem 0.875rem;
-  border-radius: 0.375rem;
+  border: 1px solid var(--accent);
+  border-radius: 0;
   background-color: var(--accent);
   color: var(--on-accent);
   font-size: 0.875rem;
   font-weight: 600;
+  transform: translateY(calc(-100% - 2rem));
+  transition: transform 150ms var(--ease-out);
 }
 
-.skip-link:not(:focus-visible) {
-  position: absolute;
-  clip-path: inset(50%);
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
-/* Native <dialog> scroll containment (Modern Web Guidance) */
+/* Native <dialog> scroll containment */
 dialog {
   color: var(--ink-primary);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--rule-control);
+  background-color: var(--bg-paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 0;
   padding: 0;
 }
 
@@ -167,8 +215,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(10 10 12 / 0.65);
-  backdrop-filter: blur(4px);
+  background-color: color-mix(in oklab, var(--ink-primary) 55%, transparent);
 }
 
 @media (forced-colors: active) {
@@ -177,6 +224,11 @@ dialog::backdrop {
   input,
   textarea {
     border: 1px solid ButtonText;
+  }
+
+  .print-double-rule {
+    border-block-start-color: CanvasText;
+    border-block-end-color: CanvasText;
   }
 }
 
