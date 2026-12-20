@@ -6,6 +6,22 @@ import { NEWS_CATEGORIES } from '../data/categories';
 import SkeletonLoader from '../components/SkeletonLoader';
 import CategoryCard from '../components/CategoryCard';
 
+function getDeskCellClasses(index) {
+  const isLgColStart = index % 3 === 0;
+  const isLgColEnd = index % 3 === 2;
+  const isSmColEnd = index % 2 === 1;
+
+  return [
+    'border-b border-rule',
+    isSmColEnd ? 'sm:pl-6 sm:pr-0 sm:border-r-0' : 'sm:pr-6 sm:border-r sm:border-rule',
+    isLgColStart
+      ? 'lg:pl-0 lg:pr-6 lg:border-r lg:border-rule'
+      : isLgColEnd
+        ? 'lg:pl-6 lg:pr-0 lg:border-r-0'
+        : 'lg:px-6 lg:border-r lg:border-rule',
+  ].join(' ');
+}
+
 export default function Topics() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,21 +60,24 @@ export default function Topics() {
   }, [fetchCategoriesWithArticles]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-10">
-      <section className="border-b border-rule pb-6">
-        <h1 className="font-serif text-3xl font-bold text-ink sm:text-4xl">
+    <div className="mx-auto max-w-[85rem] px-4 py-8 sm:px-6 md:py-10 lg:px-8">
+      <section className="pb-5">
+        <p className="font-serif text-sm italic text-accent">Edition Index</p>
+        <h1 className="mt-1 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
           Sections &amp; Topics
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
-          Browse coverage organized by editorial desk across global markets, science, technology, health, and civic reporting.
+          Browse reporting organized by editorial desk across global markets, science, technology, health, culture, and civic affairs.
         </p>
       </section>
 
-      <section className="mt-8">
+      <div className="print-double-rule mb-2" aria-hidden="true" />
+
+      <section>
         {error && (
           <div
             role="alert"
-            className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-ink"
+            className="my-6 flex flex-wrap items-center justify-between gap-4 border-l-2 border-accent bg-subtle px-4 py-3 text-sm text-ink"
           >
             <span className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -67,7 +86,7 @@ export default function Topics() {
             <button
               type="button"
               onClick={fetchCategoriesWithArticles}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-rule-control bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-none border border-rule-control bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-rule-strong hover:bg-surface"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Retry
@@ -79,19 +98,21 @@ export default function Topics() {
           <SkeletonLoader type="topics" count={7} />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.map((category) => (
-                <CategoryCard key={category.id} category={category} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category, index) => (
+                <div key={category.id} className={getDeskCellClasses(index)}>
+                  <CategoryCard category={category} />
+                </div>
               ))}
             </div>
 
-            <div className="mt-10 border-t border-rule pt-6">
+            <div className="mt-8">
               <Link
                 to="/"
-                className="inline-flex min-h-10 items-center gap-2 rounded-md border border-rule-control bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-subtle"
+                className="inline-flex min-h-10 items-center gap-2 rounded-none border border-rule-control px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-subtle"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Back to Top Stories
+                Back to Front Page
               </Link>
             </div>
           </>

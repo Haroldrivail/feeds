@@ -1,28 +1,52 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, Moon, Newspaper, Sun, X } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { NEWS_CATEGORIES } from '../data/categories';
+import SearchForm from './SearchForm';
 
 const PRIMARY_NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/topics', label: 'Topics' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/', label: 'Front Page', end: true },
+  { to: '/topics', label: 'Topics', end: false },
+  { to: '/about', label: 'About', end: true },
+  { to: '/contact', label: 'Contact', end: true },
 ];
 
 export default function Header() {
   const { theme, toggleTheme } = useContext(ThemeContext);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [headerQuery, setHeaderQuery] = useState('');
   const dialogRef = useRef(null);
   const menuTitleId = useId();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const q = params.get('q') || '';
+    if (isHome) {
+      setHeaderQuery(q);
+    }
+  }, [isHome, location.search]);
 
   const todayLabel = new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
+    weekday: 'long',
+    month: 'long',
     day: 'numeric',
     year: 'numeric',
   }).format(new Date());
+
+  const handleHeaderSearch = (query) => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      navigate('/');
+      return;
+    }
+    navigate(`/?q=${encodeURIComponent(trimmed)}`);
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -70,171 +94,217 @@ export default function Header() {
     };
   }, []);
 
+  const mastheadContent = (
+    <Link
+      to="/"
+      className="text-ink transition-opacity duration-150 hover:opacity-80"
+    >
+      NewsFeeds
+    </Link>
+  );
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={menuOpen}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-rule-control bg-surface text-ink transition-[transform,border-color,background-color] duration-150 ease-[var(--ease-out)] hover:bg-subtle active:scale-95 lg:hidden"
-            >
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            </button>
+      <header className="bg-paper text-ink">
+        {/* Top hairline utility line */}
+        <div className="border-b border-rule">
+          <div className="mx-auto grid max-w-[85rem] grid-cols-[1fr_auto] items-center gap-3 px-4 py-1.5 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={menuOpen}
+                title="Sections & pages"
+                className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-none border border-rule text-ink transition-colors duration-150 hover:border-rule-strong hover:bg-subtle lg:hidden"
+              >
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 rounded-md py-1 text-ink transition-opacity duration-150 hover:opacity-80"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-ink text-paper">
-                <Newspaper className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="font-serif text-2xl font-bold tracking-normal text-ink">
-                NewsFeeds
-              </span>
-            </Link>
+              <p className="truncate font-serif text-[0.8125rem] italic text-ink-secondary tabular-nums">
+                {todayLabel}
+              </p>
+            </div>
+
+            <p className="hidden text-center font-serif text-[0.8125rem] italic text-ink-muted lg:block">
+              Independent Global Dispatch
+            </p>
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen((prev) => !prev)}
+                aria-expanded={searchOpen}
+                aria-controls="masthead-search-bar"
+                aria-label={searchOpen ? 'Close search bar' : 'Search headlines'}
+                title={searchOpen ? 'Close search' : 'Search headlines'}
+                className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-none border transition-colors duration-150 sm:min-h-8 sm:min-w-8 ${
+                  searchOpen
+                    ? 'border-rule-strong bg-ink text-paper'
+                    : 'border-transparent text-ink hover:border-rule hover:bg-subtle'
+                }`}
+              >
+                {searchOpen ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-pressed={theme === 'dark'}
+                aria-label={theme === 'dark' ? 'Switch to light edition' : 'Switch to dark edition'}
+                title={theme === 'dark' ? 'Light newsprint' : 'Dark ink'}
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-none border border-transparent text-ink transition-colors duration-150 hover:border-rule hover:bg-subtle sm:min-h-8 sm:min-w-8"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
+        </div>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+        {/* Centered broadsheet masthead */}
+        <div className="mx-auto max-w-[85rem] px-4 py-3 text-center sm:px-6 sm:py-4 lg:px-8">
+          {isHome ? (
+            <h1 className="masthead-title m-0">{mastheadContent}</h1>
+          ) : (
+            <div className="masthead-title">{mastheadContent}</div>
+          )}
+        </div>
+
+        {/* Double horizontal print rule framing masthead */}
+        <div className="mx-auto max-w-[85rem] px-4 sm:px-6 lg:px-8">
+          <div className="print-double-rule" aria-hidden="true" />
+        </div>
+      </header>
+
+      {/* Thin sticky single-row rubric bar */}
+      <div className="sticky top-0 z-40 border-b border-rule-strong bg-paper/95 backdrop-blur-xs">
+        <div className="mx-auto max-w-[85rem] px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Primary sections"
+            className="flex items-center justify-start gap-5 overflow-x-auto py-2 [scrollbar-width:none] md:justify-center [&::-webkit-scrollbar]:hidden"
+          >
             {PRIMARY_NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/'}
+                end={item.end}
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-10 items-center rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150 ${
+                  `shrink-0 whitespace-nowrap py-1 text-[0.8125rem] transition-colors duration-150 ${
                     isActive
-                      ? 'text-ink font-semibold after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:bg-accent'
-                      : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                      ? 'font-semibold text-accent underline decoration-2 underline-offset-[0.45rem]'
+                      : 'font-medium text-ink hover:text-accent'
                   }`
                 }
               >
                 {item.label}
               </NavLink>
             ))}
-          </nav>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-xs text-ink-muted tabular-nums md:inline">
-              {todayLabel}
-            </span>
+            <span className="h-3.5 w-px shrink-0 bg-rule" aria-hidden="true" />
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-pressed={theme === 'dark'}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-rule-control bg-surface text-ink transition-[transform,border-color,background-color] duration-150 ease-[var(--ease-out)] hover:bg-subtle active:scale-95"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Moon className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Section strip */}
-        <div className="border-t border-rule bg-surface/75">
-          <nav
-            aria-label="News sections"
-            className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 pr-8 [mask-image:linear-gradient(to_right,black_94%,transparent)] [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
-          >
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `inline-flex min-h-9 shrink-0 items-center rounded-md px-3 py-1 text-xs font-medium transition-colors duration-150 ${
-                  isActive
-                    ? 'bg-ink text-paper font-semibold'
-                    : 'text-ink-secondary hover:bg-subtle hover:text-ink'
-                }`
-              }
-            >
-              Top Stories
-            </NavLink>
             {NEWS_CATEGORIES.map((cat) => (
               <NavLink
                 key={cat.id}
                 to={`/topics/${cat.id}`}
                 className={({ isActive }) =>
-                  `inline-flex min-h-9 shrink-0 items-center rounded-md px-3 py-1 text-xs font-medium transition-colors duration-150 ${
+                  `shrink-0 whitespace-nowrap py-1 font-serif text-[0.875rem] italic transition-colors duration-150 ${
                     isActive
-                      ? 'bg-ink text-paper font-semibold'
-                      : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                      ? 'font-semibold text-accent underline decoration-2 underline-offset-[0.45rem]'
+                      : 'text-ink-secondary hover:text-ink'
                   }`
                 }
               >
-                {cat.name}
+                {cat.shortName}
               </NavLink>
             ))}
           </nav>
         </div>
-      </header>
+
+        {/* Inline expandable sharp broadsheet search bar */}
+        {searchOpen && (
+          <div
+            id="masthead-search-bar"
+            className="border-t border-rule bg-subtle"
+          >
+            <div className="mx-auto max-w-2xl px-4 py-3 sm:px-6">
+              <SearchForm
+                search={headerQuery}
+                setSearch={setHeaderQuery}
+                handleSearch={handleHeaderSearch}
+                autoFocus
+                placeholder="Search headlines, desks, or sources..."
+              />
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Mobile navigation dialog */}
       <dialog
         ref={dialogRef}
         aria-labelledby={menuTitleId}
         onClose={() => setMenuOpen(false)}
-        className="m-auto w-[min(92vw,24rem)] rounded-lg border border-rule-control bg-surface p-0 text-ink shadow-2xl"
+        className="m-auto w-[min(92dvw,24rem)] rounded-none border border-rule-strong bg-paper p-0 text-ink"
         closedby="any"
       >
         <div className="p-5">
-          <div className="flex items-center justify-between border-b border-rule pb-3">
+          <div className="flex items-center justify-between border-b-2 border-rule-strong pb-3">
             <h2 id={menuTitleId} className="font-serif text-xl font-bold text-ink">
-              Sections & Pages
+              Edition Directory
             </h2>
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Close navigation menu"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink-secondary transition hover:bg-subtle hover:text-ink"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-none border border-transparent text-ink-secondary transition hover:border-rule hover:bg-subtle hover:text-ink"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <nav aria-label="Mobile navigation" className="mt-4 flex flex-col gap-1">
+          <nav aria-label="Mobile navigation" className="mt-3 divide-y divide-rule">
             {PRIMARY_NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/'}
+                end={item.end}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex min-h-11 items-center rounded-md px-3.5 py-2 text-base font-medium transition-colors ${
+                  `flex min-h-11 items-center justify-between py-2.5 text-base transition-colors ${
                     isActive
-                      ? 'bg-subtle font-semibold text-ink'
-                      : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                      ? 'font-semibold text-accent'
+                      : 'font-medium text-ink hover:text-accent'
                   }`
                 }
               >
-                {item.label}
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </nav>
 
-          <div className="mt-4 border-t border-rule pt-4">
-            <p className="mb-2 font-mono text-xs uppercase tracking-wide text-ink-muted">
-              Desks
+          <div className="mt-4 border-t border-rule-strong pt-4">
+            <p className="mb-2 font-serif text-sm italic text-ink-muted">
+              Editorial Desks
             </p>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 divide-y divide-rule border-t border-rule">
               {NEWS_CATEGORIES.map((cat) => (
                 <NavLink
                   key={cat.id}
                   to={`/topics/${cat.id}`}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex min-h-10 items-center rounded-md border px-3 py-1.5 text-sm font-medium transition-colors ${
+                    `flex min-h-10 items-center py-2 pr-3 font-serif text-[0.95rem] italic transition-colors ${
                       isActive
-                        ? 'border-ink bg-ink text-paper'
-                        : 'border-rule bg-paper text-ink-secondary hover:border-rule-control hover:text-ink'
+                        ? 'font-semibold text-accent underline underline-offset-4'
+                        : 'text-ink-secondary hover:text-ink'
                     }`
                   }
                 >
